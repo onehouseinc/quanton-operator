@@ -15,7 +15,7 @@ Each series carries the namespace, pod, container and node names. These metrics 
 
 ### Operator Health Metrics
 
-Every 15 seconds the operator pushes the metrics in the reference below to the control plane using Prometheus remote write, labelled with your org and link IDs.
+Every 15 seconds the operator pushes the metrics in the reference below to the control plane using Prometheus remote write. Each series is labelled with your org and link IDs, the UID of the operator's namespace (`k8s_uuid`), `service_name` and `source`.
 
 ## Controller Metrics Reference
 

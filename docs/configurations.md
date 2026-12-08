@@ -86,12 +86,13 @@ The operator sends each QuantonSparkApplication's name, namespace and `sparkAppl
 
 | What | Masked by default |
 |---|---|
-| `sparkConf` and `hadoopConf` keys containing `secret`, `password`, `passwd`, `token`, `credential`, `jaas`, an access key (`access.key`, `access_key`, `accesskey`), a private key, `account.key`, an API key, or `.sas.`; plus any key listed in `additionalSparkParamsToMask` | yes |
+| `sparkConf` and `hadoopConf` keys containing `secret`, `password`, `passwd`, `pwd`, `passphrase`, `token`, `credential`, `jaas`, an access key (`access.key`, `access_key`, `accesskey`), a private key, `account.key`, an API key, or `.sas.`; plus any key listed in `additionalSparkParamsToMask`. Keys ending in `provider`, `file`, `path` or `class` name a class or file rather than hold a secret, and are not masked unless listed | yes |
 | `sparkConf` env keys: `spark.kubernetes.driverEnv.*`, `spark.executorEnv.*`, `spark.yarn.appMasterEnv.*` | yes |
-| `driver` / `executor` `env[].value` and `envVars` | yes |
+| `sparkConf` JVM options: `spark.driver.extraJavaOptions`, `spark.executor.extraJavaOptions`, `spark.yarn.am.extraJavaOptions` | yes |
+| `driver` / `executor` `env[].value`, `envVars` and `javaOptions`, and `env[].value` of their `sidecars`, `initContainers` and `template` containers | yes |
 | `arguments` (each argument; the count is kept) | yes, unless `uploadSparkArguments: true` |
 
-Not masked: `mainApplicationFile`, `mainClass`, image, deps, volumes, and secret *references* (`env[].valueFrom`, `envSecretKeyRefs`, `envFrom`). To pass a credential to a job, store it in a Kubernetes Secret and reference it — only the Secret's name and key reach Onehouse.
+Everything else in `sparkApplicationSpec` is sent as written, including `mainApplicationFile`, `mainClass`, image, deps, volumes, pod labels and annotations, and any secret stored under a key the patterns above do not match (for example a JDBC URL with an inline password). Secret *references* (`env[].valueFrom`, `envSecretKeyRefs`, `envFrom`) are sent too, but they carry only names. To pass a credential to a job, store it in a Kubernetes Secret and reference it — only the Secret's name and key reach Onehouse.
 
 | Parameter | Description | Default |
 |---|---|---|
