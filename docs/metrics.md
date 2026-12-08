@@ -1,17 +1,21 @@
 # Metrics and Telemetry
 
-The Quanton Operator collects operational and usage metrics to provide observability into Spark job execution and operator health. Metrics are collected using [OpenTelemetry](https://opentelemetry.io/) and forwarded to the Onehouse control plane.
+The Quanton Operator collects operational and usage metrics to provide observability into Spark job execution and operator health, and forwards them over mTLS to the Onehouse control plane.
 
 ## What Is Collected
 ### Resource Usage Metrics
 
-A [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics) sidecar collects pod-level resource metrics from Spark driver and executor pods. These metrics are scoped to the namespaces configured in `quantonOperator.jobNamespaces` and include:
+A [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics) sidecar collects pod-level metrics, scraped every 60 seconds by an [OpenTelemetry](https://opentelemetry.io/) collector sidecar. They cover every pod in the namespaces configured in `quantonOperator.jobNamespaces` (all namespaces if the list is empty) and include:
 
-- Pod phase transitions
+- Pod phase
 - CPU and memory requests and limits per container
-- Pod lifecycle timestamps
+- Pod labels (`kube_pod_labels`, all labels)
 
-These metrics are used for billing when if you use enterprise version.
+Each series carries the namespace, pod, container and node names. These metrics are used for billing if you use the enterprise version.
+
+### Operator Health Metrics
+
+Every 15 seconds the operator pushes the metrics in the reference below to the control plane using Prometheus remote write, labelled with your org and link IDs.
 
 ## Controller Metrics Reference
 

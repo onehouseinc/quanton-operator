@@ -17,6 +17,7 @@ data:
       "appsNamespace": {{ if .Values.quantonOperator.jobNamespaces }}{{ .Values.quantonOperator.jobNamespaces | join "," | quote }}{{ else }}""{{ end }},
       "otelServiceName": "quanton-operator",
       "additionalSparkParamsToMask": {{ .Values.quantonOperator.additionalSparkParamsToMask | toJson }},
+      "uploadSparkArguments": {{ .Values.quantonOperator.uploadSparkArguments | default false }},
       "mtlsCertPath": "/etc/mtls/client-cert.pem",
       "mtlsKeyPath": "/etc/mtls/client-key.pem",
       "helmChartVersion": {{ .Chart.Version | quote }},
