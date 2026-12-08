@@ -64,14 +64,19 @@ quantonOperator:
   serviceAccount:
     name: quanton-operator
 
-  # Additional Spark conf parameter names to mask before uploading to control plane.
-  # Keys matching the built-in patterns (secret, password, token, access.key) are always masked.
+  # Additional sparkConf / hadoopConf key names to mask before uploading to the control plane.
+  # Keys matching the built-in patterns (secret, password, token, credential, access key,
+  # private key, account.key, api key, ...) are always masked; see docs/configurations.md.
   # Use this list to mask additional custom parameters by exact key name.
   # Example:
   #   additionalSparkParamsToMask:
   #     - "spark.hadoop.fs.s3a.session.token"
   #     - "spark.my.custom.credential"
   additionalSparkParamsToMask: []
+
+  # Send job `arguments` to the control plane as written. By default each argument is replaced
+  # with "***" before upload, because arguments often carry credentials.
+  uploadSparkArguments: false
 
   resources:
     limits:

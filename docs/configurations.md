@@ -82,11 +82,22 @@ quantonOperator:
 
 ## Spark Parameter Masking
 
-The operator sends Spark configuration parameters to the Onehouse control plane for observability. By default, parameters whose keys contain `secret`, `password`, `token`, or `access.key` are automatically masked before being sent. Use `additionalSparkParamsToMask` to mask additional custom parameters by exact key name.
+The operator sends each QuantonSparkApplication's name, namespace and `sparkApplicationSpec` to the Onehouse control plane, where it is shown in the job's Manifest tab. Before sending, it replaces these values with `***`:
+
+| What | Masked by default |
+|---|---|
+| `sparkConf` and `hadoopConf` keys containing `secret`, `password`, `passwd`, `pwd`, `passphrase`, `token`, `credential`, `jaas`, an access key (`access.key`, `access_key`, `accesskey`), a private key, `account.key`, an API key, or `.sas.`; plus any key listed in `additionalSparkParamsToMask`. Keys ending in `provider`, `file`, `path` or `class` name a class or file rather than hold a secret, and are not masked unless listed | yes |
+| `sparkConf` env keys: `spark.kubernetes.driverEnv.*`, `spark.executorEnv.*`, `spark.yarn.appMasterEnv.*` | yes |
+| `sparkConf` JVM options: `spark.driver.extraJavaOptions`, `spark.executor.extraJavaOptions`, `spark.yarn.am.extraJavaOptions` | yes |
+| `driver` / `executor` `env[].value`, `envVars` and `javaOptions`, and `env[].value` of their `sidecars`, `initContainers` and `template` containers | yes |
+| `arguments` (each argument; the count is kept) | yes, unless `uploadSparkArguments: true` |
+
+Everything else in `sparkApplicationSpec` is sent as written, including `mainApplicationFile`, `mainClass`, image, deps, volumes, pod labels and annotations, and any secret stored under a key the patterns above do not match (for example a JDBC URL with an inline password). Secret *references* (`env[].valueFrom`, `envSecretKeyRefs`, `envFrom`) are sent too, but they carry only names. To pass a credential to a job, store it in a Kubernetes Secret and reference it — only the Secret's name and key reach Onehouse.
 
 | Parameter | Description | Default |
 |---|---|---|
-| `quantonOperator.additionalSparkParamsToMask` | List of additional Spark conf parameter names to mask before uploading to the control plane | `[]` |
+| `quantonOperator.additionalSparkParamsToMask` | Additional `sparkConf` / `hadoopConf` key names to mask, by exact name | `[]` |
+| `quantonOperator.uploadSparkArguments` | Send job `arguments` as written instead of masked | `false` |
 
 ```yaml
 quantonOperator:
