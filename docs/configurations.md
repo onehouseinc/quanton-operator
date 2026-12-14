@@ -40,9 +40,17 @@ To keep the certificate and access token out of the values file, for example wit
 
 The operator pod mounts `quanton-operator-mtls-secret` and waits until it exists, so with Argo CD create the Secrets in an earlier sync wave.
 
-Operator releases after 2.0.8 only read these two Secrets and keep the credentials they renew in `quanton-operator-mtls-runtime` and `quanton-operator-docker-runtime`, so the secret manager can refresh them freely. Operator 2.0.8 and earlier write renewed credentials back into the two Secrets above. With those versions, create the Secrets once (ESO `refreshPolicy: CreatedOnce`) and keep them out of Argo CD's tracked resources, or a refresh restores an old certificate and the operator stops when it expires.
+Operator releases that keep renewed credentials in `quanton-operator-mtls-runtime` and `quanton-operator-docker-runtime` only read the two Secrets above, so the secret manager can refresh them freely. Earlier releases, which never create the `-runtime` Secrets, write renewed credentials back into the two Secrets above. With those releases, create the Secrets once (ESO `refreshPolicy: CreatedOnce`) and keep them out of Argo CD's tracked resources, or a refresh restores an old certificate and the operator stops when it expires.
 
 An existing install that moves its credentials out of the values file loses both Secrets on that `helm upgrade`, because Helm deletes what the chart no longer renders. Create them with the secret manager after the upgrade; until they exist, new operator pods wait in `ContainerCreating`.
+
+The first upgrade from an earlier release to one with the `-runtime` Secrets starts from the certificate in `quanton-operator-mtls-secret`. The earlier operator kept its renewals there, and the same `helm upgrade` replaces them with the certificate in the values file, which may have expired. Download a fresh values file for that upgrade, or copy the current certificate first:
+
+```bash
+kubectl get secret quanton-operator-mtls-secret -n <release-namespace> -o json \
+  | jq '.metadata = {name: "quanton-operator-mtls-runtime", namespace: .metadata.namespace}' \
+  | kubectl apply -f -
+```
 
 
 ## Operator Configuration
