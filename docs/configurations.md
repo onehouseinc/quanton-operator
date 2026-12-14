@@ -29,6 +29,29 @@ These values are typically pre-populated in the `onehouse-values.yaml` provided 
 
 See [Engine and Spark Version Selection](#engine-and-spark-version-selection) for how a job picks one of these images.
 
+### Credentials from an external secret manager
+
+To keep the certificate and access token out of the values file, for example with External Secrets Operator and Argo CD, remove `onehouseConfig.mtls` and `onehouseConfig.imagePullSecrets` from it (or set them to `{}`), and create these Secrets in the release namespace instead:
+
+| Secret | Type | Keys |
+|---|---|---|
+| `quanton-operator-mtls-secret` | `Opaque` | `client-cert.pem`, `client-key.pem` (PEM) |
+| `quanton-operator-docker-secret` | `kubernetes.io/dockerconfigjson` | `.dockerconfigjson` with `auths` for `https://index.docker.io/v1/` and `https://dist.onehouse.ai`, username `onehouseai`, password the access token |
+
+The operator pod mounts `quanton-operator-mtls-secret` and waits until it exists, so with Argo CD create the Secrets in an earlier sync wave.
+
+Operator releases that keep renewed credentials in `quanton-operator-mtls-runtime` and `quanton-operator-docker-runtime` only read the two Secrets above, so the secret manager can refresh them freely. Earlier releases, which never create the `-runtime` Secrets, write renewed credentials back into the two Secrets above. With those releases, create the Secrets once (ESO `refreshPolicy: CreatedOnce`) and keep them out of Argo CD's tracked resources, or a refresh restores an old certificate and the operator stops when it expires.
+
+An existing install that moves its credentials out of the values file loses both Secrets on that `helm upgrade`, because Helm deletes what the chart no longer renders. Create them with the secret manager after the upgrade; until they exist, new operator pods wait in `ContainerCreating`.
+
+The first upgrade from an earlier release to one with the `-runtime` Secrets starts from the certificate in `quanton-operator-mtls-secret`. The earlier operator kept its renewals there, and the same `helm upgrade` replaces them with the certificate in the values file, which may have expired. Download a fresh values file for that upgrade, or copy the current certificate first:
+
+```bash
+kubectl get secret quanton-operator-mtls-secret -n <release-namespace> -o json \
+  | jq '.metadata = {name: "quanton-operator-mtls-runtime", namespace: .metadata.namespace}' \
+  | kubectl apply -f -
+```
+
 
 ## Operator Configuration
 
