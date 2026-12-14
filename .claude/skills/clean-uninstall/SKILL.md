@@ -15,6 +15,8 @@ Fully removes the Quanton Operator Helm release, cleans up secrets it created ac
   - `quanton-operator-cert`
   - `quanton-operator-docker-secret`
   - `quanton-operator-mtls-secret`
+  - `quanton-operator-docker-runtime`
+  - `quanton-operator-mtls-runtime`
 - **The CRD** (`quantonsparkapplications.quantonsparkoperator.onehouse.ai`) — Helm never deletes CRDs on uninstall by design.
 
 The cleanup script at `scripts/cleanup-secrets.sh` handles finding and deleting secrets and the CRD.

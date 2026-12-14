@@ -44,7 +44,7 @@ The operator uses a dedicated `quanton-operator` ServiceAccount with a ClusterRo
 Secret permissions vary depending on the deployment mode:
 
 **Namespace-restricted mode** (recommended): When `jobNamespaces` lists specific namespaces, the operator has:
-- Cluster-scoped: create, list, watch on secrets (required by Kubernetes API), plus get, update, patch scoped to operator-managed secrets (`quanton-operator-docker-secret`, `quanton-operator-mtls-secret`, `quanton-operator-cert`)
+- Cluster-scoped: create, list, watch on secrets (required by Kubernetes API), plus get, update, patch scoped to operator-managed secrets (`quanton-operator-docker-secret`, `quanton-operator-mtls-secret`, `quanton-operator-docker-runtime`, `quanton-operator-mtls-runtime`, `quanton-operator-cert`)
 - Per-namespace: delete, get, patch, update on secrets in each listed job namespace (for per-job token lifecycle and secret syncing)
 
 **All-namespaces mode**: When `jobNamespaces` is empty, the operator has cluster-wide secret access (create, delete, get, list, patch, update, watch) to provision credentials in any namespace.

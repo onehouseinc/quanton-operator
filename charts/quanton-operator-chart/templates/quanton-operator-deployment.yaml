@@ -29,10 +29,11 @@ spec:
     spec:
       serviceAccountName: {{ .Values.quantonOperator.serviceAccount.name | default "quanton-operator" }}
 
-      {{- if .Values.onehouseConfig.imagePullSecrets.accessToken }}
+      # Rendered even when the seed comes from an external secret manager; the kubelet skips a pull
+      # secret that does not exist yet, such as the runtime one before the first refresh.
       imagePullSecrets:
+        - name: quanton-operator-docker-runtime
         - name: quanton-operator-docker-secret
-      {{- end }}
 
       # Security context to allow OTEL collector (UID 10001) to write to metrics-storage volume
       securityContext:
