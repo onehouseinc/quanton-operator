@@ -1,0 +1,33 @@
+apiVersion: quantonsparkoperator.onehouse.ai/v1beta2
+kind: QuantonSparkApplication
+metadata:
+  name: quanton-custom-image-example
+  namespace: default
+spec:
+  # Requires quanton-controller 2.0.9 or later. The operator runs this image instead of its own.
+  customImage: "registry.example.com/my-team/quanton-custom:1.0.0"
+  sparkApplicationSpec:
+    type: Python
+    mode: cluster
+    # Still required by the operator's validation; customImage is what runs.
+    image: "dist.onehouse.ai/onehouseai/quanton-spark:quanton-operator-release-v0.2.0-al2023"
+    imagePullPolicy: IfNotPresent
+    imagePullSecrets:
+      - my-registry-secret
+    mainApplicationFile: "local:///opt/app/custom_image_job.py"
+    # Must match the base image: 3.x for quanton-spark, 4.x for the Spark 4 images.
+    sparkVersion: "3.5.0"
+    restartPolicy:
+      type: Never
+    driver:
+      cores: 1
+      memory: "1024m"
+      labels:
+        version: "3.5.0"
+      serviceAccount: spark-operator-spark
+    executor:
+      cores: 1
+      instances: 1
+      memory: "1024m"
+      labels:
+        version: "3.5.0"
