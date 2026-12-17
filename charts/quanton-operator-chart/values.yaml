@@ -56,7 +56,7 @@ quantonOperator:
   nodeSelector: {}
     # node-type: "compute"
 
-  image: "dist.onehouse.ai/onehouseai/quanton-controller:2.0.7"
+  image: "dist.onehouse.ai/onehouseai/quanton-controller:2.0.9"
   pullPolicy: IfNotPresent
 
   replicas: 1

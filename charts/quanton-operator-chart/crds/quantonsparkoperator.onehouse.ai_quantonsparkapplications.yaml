@@ -60,6 +60,12 @@ spec:
               QuantonSparkApplicationSpec defines the desired state of QuantonSparkApplication.
               It wraps the upstream Kubeflow SparkApplication spec with OneHouse-specific enhancements.
             properties:
+              customImage:
+                description: |-
+                  CustomImage runs the job on this image instead of the operator-configured engine image.
+                  It must be built on the Quanton engine image that sparkVersion and spark.quanton.accelerator
+                  select. When set, the job's imagePullSecrets are passed through unchanged.
+                type: string
               sparkApplicationSpec:
                 description: |-
                   SparkApplicationSpec is the full spec of the upstream Kubeflow SparkApplication CRD.
