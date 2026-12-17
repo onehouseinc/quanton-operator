@@ -51,7 +51,7 @@ For a step-by-step walkthrough including local setup with minikube, see the [Get
 - **AI Agent in every driver** — The Quanton image ships an AI sidebar in the Spark UI itself: five tabs (Chat, Monitor, Diagnostics, **Savings**, Settings) that can answer plain-English questions about your running job, surface auto-detected health alerts, and break down compute waste as percentages of allocated executor-hours (never dollars). Your LLM API key stays in your browser. Optionally points at your Spark History Server to compare the current run against your historical baseline. Optional **await-termination** mode keeps the sidebar usable past job-end for post-mortem inspection. Enabled per-job via two `sparkConf` keys, or auto-injected when the operator is installed with `--set onehouseConfig.enableAIAgent=true`. See [`examples/tpcds-agent/`](examples/tpcds-agent/).
 - **Airflow Integration** — Native [Airflow provider](docs/airflow.md) for orchestrating Quanton Spark jobs from your DAGs.
 - **Namespace Isolation** — Run Spark jobs in dedicated namespaces with scoped RBAC and secret management. See [Configuration](docs/configurations.md).
-- **Observability** — Built-in metrics collection via OpenTelemetry. See [Metrics](docs/metrics.md).
+- **Observability** — Built-in metrics collection via OpenTelemetry and Prometheus remote write. See [Metrics](docs/metrics.md).
 - **Security** — mTLS, JWT token protection, and least-privilege RBAC. See [Security](docs/security.md).
 
 ## Documentation
