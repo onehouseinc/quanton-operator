@@ -9,6 +9,10 @@ set -euo pipefail
 #   - quanton-operator-docker-secret  (kubernetes.io/dockerconfigjson)
 #   - quanton-operator-mtls-secret    (Opaque)
 #
+# and keeps the credentials it renews in the release namespace:
+#   - quanton-operator-docker-runtime (kubernetes.io/dockerconfigjson)
+#   - quanton-operator-mtls-runtime   (Opaque)
+#
 # Helm never deletes CRDs on uninstall, so this script also removes:
 #   - quantonsparkapplications.quantonsparkoperator.onehouse.ai
 #
@@ -21,6 +25,8 @@ SECRETS=(
   "quanton-operator-cert"
   "quanton-operator-docker-secret"
   "quanton-operator-mtls-secret"
+  "quanton-operator-docker-runtime"
+  "quanton-operator-mtls-runtime"
 )
 
 CRD_NAME="quantonsparkapplications.quantonsparkoperator.onehouse.ai"

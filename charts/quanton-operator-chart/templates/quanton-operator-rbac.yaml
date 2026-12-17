@@ -102,6 +102,8 @@ rules:
   resourceNames:
   - quanton-operator-docker-secret
   - quanton-operator-mtls-secret
+  - quanton-operator-docker-runtime
+  - quanton-operator-mtls-runtime
   - quanton-operator-cert
   verbs:
   - get
